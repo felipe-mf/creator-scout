@@ -1,0 +1,54 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Node and front end
+node_modules/
+dist/
+.vite/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+pnpm-debug.log*
+
+# Cypress
+cypress/videos/
+cypress/screenshots/
+e2e/**/videos/
+e2e/**/screenshots/
+
+# Databricks and MLflow (local runs)
+.databricks/
+mlruns/
+mlartifacts/
+
+# Local data and logs
+.data/
+*.log
+
+# Diagram render previews
+_dashline_render_*/
