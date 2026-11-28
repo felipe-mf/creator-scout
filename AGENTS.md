@@ -77,7 +77,15 @@ These are the default choices. Changing one means updating this file.
 
 ## Commands
 
-No commands exist yet. When you scaffold a service, add its install, dev, test and lint commands here in one table, and make sure they run from a clean checkout.
+Run from the repository root. When you scaffold a service, add its install, dev, test and lint commands to this table, and make sure they run from a clean checkout.
+
+| Task | Command |
+|---|---|
+| Lint Python | `uvx ruff check .` |
+| Check Python formatting | `uvx ruff format --check .` |
+| Format Python | `uvx ruff format .` |
+
+CI (`.github/workflows/ci.yml`) runs the same checks on every pull request and on pushes to `main`. Keep the ruff version there in sync with the one you use locally.
 
 ## Testing and evals
 

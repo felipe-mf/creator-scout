@@ -12,10 +12,10 @@ Design details live in [ARCHITECTURE.md](ARCHITECTURE.md). If a task changes the
 
 Goal: a repository, accounts and tooling that every later phase can rely on.
 
-- [ ] Initialize git, add `.gitignore` (Python, Node, `.env`, `.databricks/`) and push to GitHub
-- [ ] Add `.env.example` with placeholder values for every secret the project will use
-- [ ] Install pnpm via Corepack (`corepack enable pnpm`) and uv
-- [ ] Add root `ruff` config and a CI workflow that lints on every pull request
+- [x] Initialize git, add `.gitignore` (Python, Node, `.env`, `.databricks/`) and push to GitHub
+- [x] Add `.env.example` with placeholder values for every secret the project will use
+- [x] Install pnpm via Corepack (`corepack enable pnpm`) and uv
+- [x] Add root `ruff` config and a CI workflow that lints on every pull request
 - [ ] Create a Databricks workspace and confirm which features the plan includes: Lakeflow pipelines, Jobs, Vector Search, MLflow, AI/BI dashboards
 - [ ] Create the Unity Catalog catalog `creator_scout` with schemas `bronze`, `silver`, `gold`
 - [ ] Create a service principal with `SELECT` on `gold` only, for the MCP server
