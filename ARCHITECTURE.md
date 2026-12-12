@@ -25,7 +25,7 @@ That leads to four principles:
 | **BFF** | Node.js, TypeScript | The only public backend. Handles OAuth 2.0 sign-in and sessions, exposes REST endpoints for the UI, proxies the ag-ui stream from the agent, and owns all writes to Postgres. |
 | **Agent** | Python | Single tool-calling agent. Turns a brand request into a plan, calls MCP tools, and streams ag-ui events back. Instrumented with MLflow tracing. |
 | **MCP server** | Python, MCP SDK | The tool boundary. Exposes read-only tools over Databricks data. The same server is used by the agent and by external MCP clients such as Claude Desktop and Claude Code. |
-| **LLM API** | Hosted model (provider TBD) | Tool calling and streaming. Accessed only by the agent and the brief worker. |
+| **LLM API** | Anthropic API, `claude-sonnet-5-5` | Tool calling and streaming. Called directly, not through Databricks. Accessed only by the agent, the brief worker and the eval judges. |
 | **Postgres** | PostgreSQL | Source of truth for application state: brands, users, shortlists, campaigns, briefs, feedback. |
 | **Queue + DLQ** | Redis Streams (*initial*) | Decouples campaign activation from the request path. Jobs that fail 3 times move to the dead-letter queue. |
 | **Brief worker** | Python | Consumes `campaign-jobs`, drafts a brief and outreach message per creator, saves them to Postgres. |
@@ -161,7 +161,7 @@ Text fields from creators (bio, captions) are returned inside a clearly delimite
 - **Sign-in:** OAuth 2.0 Authorization Code with PKCE against Google, handled by the BFF. The browser holds only an `httpOnly`, `SameSite` session cookie.
 - **Network:** only the BFF is public. The agent, MCP server, worker and Postgres sit on the internal network.
 - **External MCP clients:** stdio for local development. Remote access uses Streamable HTTP with OAuth, following the MCP authorization spec.
-- **Least privilege:** the MCP server uses a Databricks service principal with `SELECT` on gold tables only.
+- **Least privilege:** the MCP server uses a Databricks service principal with `USE CATALOG` on `creator_scout` and `USE SCHEMA` + `SELECT` on `creator_scout.gold` only. Its OAuth secret is scoped to `sql:restricted-query` (Vector Search is added in phase 1), so a leaked secret cannot call other workspace APIs. That scope allows the SQL Statement Execution API but not the Thrift protocol of `databricks-sql-connector`, so the MCP server queries through `databricks-sdk`.
 - **Prompt injection:** creator text is marked as untrusted, the agent has no write tools, and a dedicated scorer tests for injection.
 - **Data:** no scraping. Only official APIs and synthetic data.
 
@@ -191,13 +191,18 @@ Text fields from creators (bio, captions) are returned inside a clearly delimite
 | Node BFF in front of Python services | Keeps auth, sessions and UI-shaped APIs in one place, close to the front end. | Two languages in the backend. |
 | Queue for activation | Brief generation is slow and failure-prone. It should never block the UI. | More moving parts (worker, DLQ). |
 | Micro-frontends | Discovery and Reports can ship independently and share one component library. | Build and versioning complexity. Added only in phase 3. |
+| Anthropic API directly, `claude-sonnet-5-5` for the agent and the LLM judges | Strong tool calling and streaming, and no dependency on the model serving limits of the development workspace. | One more vendor and API key. A judge from the same model family as the agent may grade it leniently: revisit if judge scores drift from human feedback. |
+| Databricks Free Edition for development | No cost for a portfolio project, and it includes Unity Catalog, Lakeflow, Jobs, MLflow, Vector Search and AI/BI. | Serverless only, with usage limits. The starter SQL warehouse has no owner, so its permissions can't be edited: service principals get `Can use` through the `users` group. |
+
+## Development environment
+
+- **Databricks:** Free Edition. Lakeflow pipelines, Jobs, MLflow experiments, Vector Search, model serving and AI/BI dashboards are all reachable through the workspace API (checked by `scripts/check_databricks.py`). Usage limits are confirmed as each feature is first used in phase 1.
+- **YouTube Data API:** 10,000 quota units per day (1,800,000 per minute, never the binding limit), reset at midnight Pacific time. `search.list` costs 100 units; `channels.list`, `playlistItems.list` and `videos.list` cost 1 unit and take up to 50 ids per call. Ingestion therefore starts from a fixed list of channel ids and never calls `search.list` in the daily job: about 2 units per channel per day, so a few hundred channels fit with room to spare. The synthetic generator fills the gap.
 
 ## Open questions
 
-- Which Databricks features (Vector Search, Jobs, serving) are available on the plan used for development, and with what limits?
-- How well does the TypeScript ag-ui client integrate with Vue 3? Most official examples target React.
-- YouTube Data API quota limits how much real data can be ingested per day. Synthetic data fills the gap.
-- Which LLM provider and model to use, and through which API (direct or via Databricks).
+- How well does the TypeScript ag-ui client integrate with Vue 3? Most official examples target React. *Re-scoped:* answered by the phase 3 spike, which also picks a fallback if needed.
+- Free Edition usage limits for Vector Search and serverless compute. *Re-scoped:* checked in phase 1, when the index and pipeline are first deployed.
 
 ## Repository layout (planned)
 
@@ -217,5 +222,6 @@ databricks/       pipelines, jobs and Asset Bundle config
 evals/            eval dataset, scorers, judges
 e2e/              Cypress tests
 docs/             diagrams
+scripts/          one-off developer scripts (environment checks)
 docker-compose.yml
 ```

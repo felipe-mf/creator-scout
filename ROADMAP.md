@@ -4,7 +4,7 @@ Task checklist for building Creator Scout. Phases run in order. A phase is done 
 
 Design details live in [ARCHITECTURE.md](ARCHITECTURE.md). If a task changes the design, update that file in the same change.
 
-**Current phase:** 0 – Foundations
+**Current phase:** 1 – Data and tools
 
 ---
 
@@ -16,12 +16,12 @@ Goal: a repository, accounts and tooling that every later phase can rely on.
 - [x] Add `.env.example` with placeholder values for every secret the project will use
 - [x] Install pnpm via Corepack (`corepack enable pnpm`) and uv
 - [x] Add root `ruff` config and a CI workflow that lints on every pull request
-- [ ] Create a Databricks workspace and confirm which features the plan includes: Lakeflow pipelines, Jobs, Vector Search, MLflow, AI/BI dashboards
-- [ ] Create the Unity Catalog catalog `creator_scout` with schemas `bronze`, `silver`, `gold`
-- [ ] Create a service principal with `SELECT` on `gold` only, for the MCP server
-- [ ] Create a YouTube Data API key and note the daily quota
-- [ ] Choose the LLM provider and model, and record the choice in ARCHITECTURE.md
-- [ ] Resolve or re-scope each item in ARCHITECTURE.md › Open questions
+- [x] Create a Databricks workspace and confirm which features the plan includes: Lakeflow pipelines, Jobs, Vector Search, MLflow, AI/BI dashboards
+- [x] Create the Unity Catalog catalog `creator_scout` with schemas `bronze`, `silver`, `gold`
+- [x] Create a service principal with `SELECT` on `gold` only, for the MCP server
+- [x] Create a YouTube Data API key and note the daily quota
+- [x] Choose the LLM provider and model, and record the choice in ARCHITECTURE.md
+- [x] Resolve or re-scope each item in ARCHITECTURE.md › Open questions
 
 **Done when:** the CI workflow passes on an empty pull request, and a local script can query the `creator_scout` catalog with credentials from `.env`.
 
