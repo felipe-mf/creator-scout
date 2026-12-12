@@ -75,6 +75,7 @@ These are the default choices. Changing one means updating this file.
 - **Config and secrets:** environment variables only. Commit `.env.example` with placeholders, never real values.
 - **Dependencies:** prefer the standard library and what is already in use. Explain any new dependency in the PR.
 - **Commits:** Conventional Commits (`feat(mcp): add search_creators tool`), one logical change per commit.
+- **Branches:** all work happens on `development`. Merge `development` into `main` through a pull request when the work is done. Never commit directly to `main`.
 
 ## Commands
 
@@ -87,7 +88,7 @@ Run from the repository root. When you scaffold a service, add its install, dev,
 | Format Python | `uvx ruff format .` |
 | Check Databricks access from `.env` | `uv run --env-file .env scripts/check_databricks.py` |
 
-CI (`.github/workflows/ci.yml`) runs the same checks on every pull request and on pushes to `main`. Keep the ruff version there in sync with the one you use locally.
+CI (`.github/workflows/ci.yml`) runs the same checks on every pull request and on pushes to `main` and `development`. Keep the ruff version there in sync with the one you use locally.
 
 ## Testing and evals
 
