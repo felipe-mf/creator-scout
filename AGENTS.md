@@ -59,6 +59,7 @@ databricks/  pipelines, jobs, Asset Bundle config
 evals/       eval dataset, scorers, judges
 e2e/         Cypress tests
 docs/        diagrams (SVG)
+scripts/     one-off developer scripts (environment checks)
 ```
 
 Directories are created as phases need them. Keep this tree in sync with ARCHITECTURE.md.
@@ -84,6 +85,7 @@ Run from the repository root. When you scaffold a service, add its install, dev,
 | Lint Python | `uvx ruff check .` |
 | Check Python formatting | `uvx ruff format --check .` |
 | Format Python | `uvx ruff format .` |
+| Check Databricks access from `.env` | `uv run --env-file .env scripts/check_databricks.py` |
 
 CI (`.github/workflows/ci.yml`) runs the same checks on every pull request and on pushes to `main`. Keep the ruff version there in sync with the one you use locally.
 
